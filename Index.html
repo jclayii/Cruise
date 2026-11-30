@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Norwegian Jewel — 9-Day Baltic Round-Trip Cruise &amp; Flight Map</title>
+
+  <!-- Leaflet.js v1.9.4 from cdnjs -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+
+  <style>
+    /* =====================================================================
+       BASE RESET & FULL-VIEWPORT LAYOUT
+       ===================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #0f172a;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    #map {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      background-color: #0f172a;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      outline: none;
+    }
+
+    /* =====================================================================
+       COLLAPSIBLE LEFT SIDEBAR
+       ===================================================================== */
+    .mobile-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: 980;
+      display: none;
+    }
+    .mobile-backdrop.is-visible {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 310px;
+      max-width: 82vw;
+      background: #ffffff;
+      border-right: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.28);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(0);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.is-collapsed {
+      transform: translateX(-105%);
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #020617 0%, #0c4a6e 55%, #0f172a 100%);
+      color: #ffffff;
+      padding: 18px 16px 16px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sidebar-header::after {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      top: -42px;
+      right: -36px;
+      pointer-events: none;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ship-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+      letter-spacing: -0.015em;
+    }
+
+    .header-subtitle {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(186, 230, 253, 0.92);
+      margin-top: 4px;
+    }
+
+    .collapse-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .collapse-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .sidebar-subheader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .subheader-left {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+    .subheader-right {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .itinerary-list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .itinerary-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .itinerary-list::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+
+    .itinerary-card {
+      width: 100%;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .itinerary-card:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .itinerary-card.is-active {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+    }
+    .itinerary-card.is-flight {
+      background: #fdf4ff;
+      border-color: #f0abfc;
+    }
+    .itinerary-card.is-flight:hover {
+      background: #fae8ff;
+      border-color: #d946ef;
+    }
+    .itinerary-card.is-flight.is-active {
+      border-color: #c026d3;
+      background: #fae8ff;
+      box-shadow: 0 0 0 2px rgba(192, 38, 211, 0.24);
+    }
+
+    .day-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    .day-badge-lbl {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      letter-spacing: 0.03em;
+    }
+    .day-badge-num {
+      font-size: 13px;
+    }
+    .badge-home {
+      background: #0f172a;
+      color: #fcd34d;
+      border: 1px solid #f59e0b;
+    }
+    .badge-port {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .badge-sea {
+      background: #cffafe;
+      color: #155e75;
+      border: 1px solid #a5f3fc;
+    }
+    .badge-flight {
+      background: #c026d3;
+      color: #ffffff;
+      border: 1px solid #a21caf;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-date {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .is-flight .card-date {
+      color: #a21caf;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .is-flight .card-sub {
+      color: #86198f;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kml-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      transition: background 0.15s ease;
+    }
+    .kml-btn:hover {
+      background: #1e293b;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0284c7;
+      padding: 4px 2px;
+    }
+    .footer-link:hover {
+      text-decoration: underline;
+    }
+    .footer-link-flight {
+      color: #a21caf;
+    }
+
+    /* =====================================================================
+       FLOATING OPEN SIDEBAR BUTTON (TOP-LEFT WHEN COLLAPSED)
+       ===================================================================== */
+    .open-sidebar-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 950;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      font-size: 12.5px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .open-sidebar-btn.is-visible {
+      display: inline-flex;
+    }
+    .open-sidebar-btn:hover {
+      background: #ffffff;
+      color: #0284c7;
+    }
+
+    /* =====================================================================
+       TOP-RIGHT HIGH-CONTRAST FLOATING CONTROLS & COMPACT LEGEND
+       ===================================================================== */
+    .top-right-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .top-right-controls > * {
+      pointer-events: auto;
+    }
+
+    .frosted-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .basemap-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+    }
+    .basemap-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: transparent;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .basemap-btn:hover {
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .basemap-btn.is-active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .action-btn:hover {
+      background: #ffffff;
+      color: #0284c7;
+    }
+    .action-btn.is-on {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+    .action-btn.is-on:hover {
+      background: #0369a1;
+      color: #ffffff;
+    }
+
+    .legend-card {
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .legend-line-outbound {
+      width: 22px;
+      height: 3.5px;
+      border-radius: 9999px;
+      background: #0284c7;
+      flex-shrink: 0;
+    }
+    .legend-line-return {
+      width: 22px;
+      height: 0;
+      border-top: 3px dashed #d97706;
+      flex-shrink: 0;
+    }
+    .legend-line-flight {
+      width: 22px;
+      height: 0;
+      border-top: 3px dashed #c026d3;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       BOTTOM VOYAGE PLAYER (NEVER CLIPPED BEHIND SIDEBAR)
+       ===================================================================== */
+    .voyage-player-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      z-index: 940;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+      transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* When sidebar is open on wider viewports, center player in the remaining map area */
+    @media (min-width: 768px) {
+      body.sidebar-open .voyage-player-wrap {
+        left: 310px;
+      }
+    }
+
+    .voyage-player {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 490px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.4);
+      transition: background 0.15s ease;
+    }
+    .play-btn:hover {
+      background: #38bdf8;
+    }
+
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .player-status {
+      flex: 1;
+      min-width: 0;
+    }
+    .status-day {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-leg {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .speed-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #fcd34d;
+      border: 1px solid #334155;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .speed-btn:hover {
+      background: #334155;
+    }
+
+    .player-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .slider-date {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+    .slider-track-wrap {
+      position: relative;
+      flex: 1;
+      height: 16px;
+      display: flex;
+      align-items: center;
+    }
+    .slider-track-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .slider-track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 65%, #f59e0b 100%);
+      border-radius: 9999px;
+    }
+    input[type="range"].voyage-slider {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].voyage-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    input[type="range"].voyage-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .map-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #38bdf8;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .map-toast.is-visible {
+      display: block;
+    }
+
+    /* =====================================================================
+       LEAFLET MARKERS, PERMANENT LABELS & POPUPS
+       ===================================================================== */
+    .port-marker-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .port-marker {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.5);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .port-marker:hover,
+    .port-marker.is-active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45);
+    }
+    .port-marker-home {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border-color: #f59e0b;
+      font-size: 10.5px;
+    }
+    .port-marker-call {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    }
+    .port-marker-airport {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #a21caf 0%, #d946ef 100%);
+      border-color: #ffffff;
+    }
+
+    .sea-day-pill {
+      background: rgba(15, 23, 42, 0.9);
+      color: #e0f2fe;
+      border: 1.5px solid rgba(56, 189, 248, 0.8);
+      border-radius: 9999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Permanent Port & Airport Labels */
+    .leaflet-tooltip.port-label-tooltip {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      border-radius: 9px;
+      padding: 4px 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+      line-height: 1.15;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .leaflet-tooltip.port-label-tooltip.port-label-home {
+      border-color: rgba(245, 158, 11, 0.9);
+    }
+    .leaflet-tooltip.port-label-tooltip.port-label-airport {
+      border-color: rgba(217, 70, 239, 0.9);
+    }
+    .port-label-name {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .port-label-country {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 1px;
+    }
+    .leaflet-tooltip-left.port-label-tooltip::before { border-left-color: rgba(255, 255, 255, 0.94); }
+    .leaflet-tooltip-right.port-label-tooltip::before { border-right-color: rgba(255, 255, 255, 0.94); }
+    .leaflet-tooltip-top.port-label-tooltip::before { border-top-color: rgba(255, 255, 255, 0.94); }
+    .leaflet-tooltip-bottom.port-label-tooltip::before { border-bottom-color: rgba(255, 255, 255, 0.94); }
+
+    /* Dark Frosted Labels for Hybrid / Satellite */
+    #map.map-theme-dark .leaflet-tooltip.port-label-tooltip {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    #map.map-theme-dark .leaflet-tooltip.port-label-tooltip.port-label-home {
+      border-color: rgba(251, 191, 36, 0.9);
+    }
+    #map.map-theme-dark .leaflet-tooltip.port-label-tooltip.port-label-airport {
+      border-color: rgba(232, 121, 249, 0.9);
+    }
+    #map.map-theme-dark .port-label-name {
+      color: #ffffff;
+    }
+    #map.map-theme-dark .port-label-country {
+      color: #7dd3fc;
+    }
+    #map.map-theme-dark .leaflet-tooltip-left.port-label-tooltip::before { border-left-color: rgba(15, 23, 42, 0.88); }
+    #map.map-theme-dark .leaflet-tooltip-right.port-label-tooltip::before { border-right-color: rgba(15, 23, 42, 0.88); }
+    #map.map-theme-dark .leaflet-tooltip-top.port-label-tooltip::before { border-top-color: rgba(15, 23, 42, 0.88); }
+    #map.map-theme-dark .leaflet-tooltip-bottom.port-label-tooltip::before { border-bottom-color: rgba(15, 23, 42, 0.88); }
+
+    #map.labels-hidden .leaflet-tooltip.port-label-tooltip {
+      display: none !important;
+    }
+
+    /* Popup Styling */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.35) !important;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 270px !important;
+      font-family: inherit;
+    }
+    .leaflet-popup-close-button {
+      color: #ffffff !important;
+      top: 8px !important;
+      right: 8px !important;
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.35) !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px !important;
+    }
+    .popup-header {
+      padding: 12px 14px;
+      color: #ffffff;
+    }
+    .popup-header-home { background: linear-gradient(135deg, #0f172a, #1e3a8a); }
+    .popup-header-port { background: linear-gradient(135deg, #0369a1, #1d4ed8); }
+    .popup-header-sea { background: linear-gradient(135deg, #0e7490, #0369a1); }
+    .popup-header-flight { background: linear-gradient(135deg, #a21caf, #7e22ce); }
+
+    .popup-eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #bae6fd;
+    }
+    .popup-header-flight .popup-eyebrow { color: #f5d0fe; }
+
+    .popup-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+      padding-right: 20px;
+    }
+    .popup-sub {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .popup-body {
+      padding: 12px 14px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .popup-schedule-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+    }
+    .popup-box-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+    .popup-box-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    /* Animated Ship Marker */
+    .ship-marker-container {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .ship-icon-rotator {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Leaflet Zoom Controls positioning */
+    .leaflet-control-zoom {
+      border: none !important;
+      border-radius: 11px !important;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+      margin-bottom: 116px !important;
+      margin-right: 14px !important;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #0f172a !important;
+      width: 34px !important;
+      height: 34px !important;
+      line-height: 34px !important;
+      font-weight: 700 !important;
+    }
+
+    /* Compact tweaks for narrow mobile/portrait screens */
+    @media (max-width: 640px) {
+      .voyage-player {
+        padding: 9px 11px;
+      }
+      .play-btn-text {
+        display: none;
+      }
+      .legend-card {
+        padding: 6px 9px;
+        font-size: 10.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Viewport Interactive Map -->
+  <div id="map" class="map-theme-dark"></div>
+
+  <!-- Toast Banner -->
+  <div id="map-toast" class="map-toast" role="status" aria-live="polite"></div>
+
+  <!-- Mobile Backdrop when Sidebar is open on narrow screens -->
+  <div id="mobile-backdrop" class="mobile-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Collapsible Left Itinerary Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="header-top-row">
+        <div>
+          <div class="ship-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+              <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+              <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" />
+            </svg>
+            <span>Norwegian Jewel</span>
+          </div>
+          <h1 class="header-title">9-Day Baltic Round-Trip</h1>
+          <p class="header-subtitle">July 11 – July 20, 2028 · Round-Trip Copenhagen</p>
+        </div>
+
+        <button
+          class="collapse-btn"
+          onclick="toggleSidebar(false)"
+          title="Collapse Sidebar"
+          aria-label="Collapse Sidebar"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-subheader">
+      <span class="subheader-left">Flights &amp; 10-Day Cruise</span>
+      <span class="subheader-right">ORD ↔ CPH · 7 Ports</span>
+    </div>
+
+    <div id="itinerary-list" class="itinerary-list">
+      <!-- Rendered immediately via DOM construction -->
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="kml-btn" onclick="exportToKML()" title="Download KML for Google My Maps or Google Earth">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Export KML</span>
+      </button>
+
+      <div class="footer-links">
+        <button class="footer-link" onclick="resetBalticView()">Baltic View</button>
+        <button class="footer-link footer-link-flight" onclick="resetFullTripView()">Full Trip</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Reopen Sidebar Button (Top-Left when Collapsed) -->
+  <button
+    id="open-sidebar-btn"
+    class="open-sidebar-btn"
+    onclick="toggleSidebar(true)"
+    aria-label="Open Itinerary Sidebar"
+  >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+    <span>Itinerary</span>
+  </button>
+
+  <!-- Upper-Right High-Contrast Control Stack -->
+  <div class="top-right-controls">
+    <!-- Row 1: Basemap Switcher -->
+    <div class="frosted-card basemap-switcher" role="group" aria-label="Basemap Switcher">
+      <button id="basemap-hybrid" class="basemap-btn is-active" onclick="setBasemap('hybrid')">Hybrid</button>
+      <button id="basemap-satellite" class="basemap-btn" onclick="setBasemap('satellite')">Satellite</button>
+      <button id="basemap-osm" class="basemap-btn" onclick="setBasemap('osm')">OSM</button>
+    </div>
+
+    <!-- Row 2: Action Buttons -->
+    <div class="action-row">
+      <button id="labels-toggle-btn" class="action-btn is-on" onclick="togglePortLabels()" aria-pressed="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
+        </svg>
+        <span>Labels</span>
+      </button>
+      <button class="action-btn" onclick="resetBalticView()">Baltic View</button>
+      <button class="action-btn" onclick="resetFullTripView()">Full Trip</button>
+    </div>
+
+    <!-- Row 3: Compact Legend -->
+    <div class="frosted-card legend-card" aria-label="Map Legend">
+      <div class="legend-item">
+        <span class="legend-line-outbound"></span>
+        <span>Outbound Cruise</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-line-return"></span>
+        <span>Return Cruise</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-line-flight"></span>
+        <span>Flight ORD ↔ CPH</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Voyage Player -->
+  <div class="voyage-player-wrap">
+    <div class="voyage-player">
+      <div class="player-top">
+        <div class="player-btns">
+          <button id="play-pause-btn" class="play-btn" onclick="toggleVoyageAnimation()">
+            <svg id="play-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <svg id="pause-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <span id="play-btn-label" class="play-btn-text">Play Voyage</span>
+          </button>
+
+          <button class="icon-btn" onclick="resetVoyageAnimation()" title="Reset Voyage" aria-label="Reset Voyage">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="player-status">
+          <div id="voyage-status-day" class="status-day">Day 1 · Ready to Embark</div>
+          <div id="voyage-status-leg" class="status-leg">Copenhagen, Denmark (Oceankaj)</div>
+        </div>
+
+        <button id="speed-btn" class="speed-btn" onclick="cycleAnimationSpeed()" title="Playback Speed">1x</button>
+      </div>
+
+      <div class="player-slider-row">
+        <span class="slider-date">Jul 11</span>
+        <div class="slider-track-wrap">
+          <div class="slider-track-bg">
+            <div id="progress-fill" class="slider-track-fill"></div>
+          </div>
+          <input
+            id="voyage-slider"
+            class="voyage-slider"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="Voyage Progress"
+            oninput="onSliderScrub(this.value)"
+          />
+        </div>
+        <span class="slider-date">Jul 20</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TRIP DATA: FLIGHTS, PORTS & WATER-ONLY MARITIME SEA LANES
+       ========================================================================= */
+
+    const FLIGHT_HUBS = {
+      ord: {
+        name: 'Chicago (ORD)',
+        country: 'USA',
+        title: "Chicago O'Hare International Airport (ORD)",
+        coords: [41.9742, -87.9073],
+      },
+      cph: {
+        name: 'Copenhagen Airport (CPH)',
+        country: 'Denmark',
+        coords: [55.6180, 12.6508],
+      },
+    };
+
+    const ITINERARY = [
+      {
+        day: 1,
+        date: 'Jul 11',
+        fullDate: 'Tue, Jul 11, 2028',
+        portName: 'Copenhagen',
+        country: 'Denmark',
+        title: 'Copenhagen, Denmark (Oceankaj)',
+        subtitle: 'Oceankaj Cruise Terminal · Home Port',
+        flag: '🇩🇰',
+        type: 'home-embark',
+        hours: 'Embark · Departs 5:00 PM',
+        coords: [55.7136, 12.6075],
+        labelDirection: 'left',
+        labelOffset: [-20, 0],
+        transitNote:
+          'Oceankaj (Nordhavn) connects to Nyhavn and central Copenhagen by taxi, port shuttle, or Bus 25/164 linking to Orientkaj Metro (M4).',
+      },
+      {
+        day: 2,
+        date: 'Jul 12',
+        fullDate: 'Wed, Jul 12, 2028',
+        portName: 'Berlin (Warnemünde)',
+        country: 'Germany',
+        title: 'Berlin (Warnemünde), Germany',
+        subtitle: 'Warnemünde Cruise Center',
+        flag: '🇩🇪',
+        type: 'port',
+        hours: '7:00 AM – 9:30 PM',
+        coords: [54.1782, 12.0898],
+        labelDirection: 'bottom',
+        labelOffset: [0, 16],
+        transitNote:
+          'Direct trains and cruise coaches connect the pier to central Berlin; Warnemünde’s Alter Strom harbor promenade is right beside the terminal and Rostock is a quick S-Bahn ride away.',
+      },
+      {
+        day: 3,
+        date: 'Jul 13',
+        fullDate: 'Thu, Jul 13, 2028',
+        portName: 'At Sea',
+        country: 'Baltic Sea',
+        title: 'At Sea',
+        subtitle: 'Baltic Sea Eastbound Transit',
+        flag: '🌊',
+        type: 'sea',
+        hours: 'Baltic Sea Eastbound Transit',
+        coords: [55.2200, 17.8500],
+        legId: 'leg-2-4',
+        transitNote:
+          'Cruising eastbound through Kadetrenden and south of Bornholm across the open Baltic Sea toward Lithuania.',
+      },
+      {
+        day: 4,
+        date: 'Jul 14',
+        fullDate: 'Fri, Jul 14, 2028',
+        portName: 'Klaipėda',
+        country: 'Lithuania',
+        title: 'Klaipėda, Lithuania',
+        subtitle: 'Klaipėda Cruise Ship Terminal',
+        flag: '🇱🇹',
+        type: 'port',
+        hours: '7:00 AM – 4:00 PM',
+        coords: [55.7033, 21.1275],
+        labelDirection: 'right',
+        labelOffset: [16, 0],
+        transitNote:
+          'Walk straight from the cruise pier into Klaipėda’s Old Town and Theater Square, or hop on the nearby ferry across the lagoon to the Curonian Spit.',
+      },
+      {
+        day: 5,
+        date: 'Jul 15',
+        fullDate: 'Sat, Jul 15, 2028',
+        portName: 'Riga',
+        country: 'Latvia',
+        title: 'Riga, Latvia',
+        subtitle: 'Riga Passenger Port',
+        flag: '🇱🇻',
+        type: 'port',
+        hours: '7:00 AM – 5:00 PM',
+        coords: [56.9562, 24.0947],
+        labelDirection: 'right',
+        labelOffset: [16, 0],
+        transitNote:
+          'Easy riverside stroll along the Daugava straight into UNESCO-listed Old Town Riga and the celebrated Art Nouveau district.',
+      },
+      {
+        day: 6,
+        date: 'Jul 16',
+        fullDate: 'Sun, Jul 16, 2028',
+        portName: 'Tallinn',
+        country: 'Estonia',
+        title: 'Tallinn, Estonia',
+        subtitle: 'Old City Harbour',
+        flag: '🇪🇪',
+        type: 'port',
+        hours: '9:00 AM – 6:00 PM',
+        coords: [59.4508, 24.7695],
+        labelDirection: 'bottom',
+        labelOffset: [12, 16],
+        transitNote:
+          'Walkable waterfront route from Old City Harbour straight to Fat Margaret Tower and Tallinn’s medieval walled Old Town.',
+      },
+      {
+        day: 7,
+        date: 'Jul 17',
+        fullDate: 'Mon, Jul 17, 2028',
+        portName: 'Helsinki',
+        country: 'Finland',
+        title: 'Helsinki, Finland',
+        subtitle: 'Hernesaari / West Harbour',
+        flag: '🇫🇮',
+        type: 'port',
+        hours: '7:00 AM – 4:00 PM',
+        coords: [60.1552, 24.9212],
+        labelDirection: 'top',
+        labelOffset: [0, -16],
+        transitNote:
+          'Frequent trams and port shuttles link the terminal with Senate Square, Market Square (Kauppatori), and ferries to Suomenlinna Sea Fortress.',
+      },
+      {
+        day: 8,
+        date: 'Jul 18',
+        fullDate: 'Tue, Jul 18, 2028',
+        portName: 'Stockholm (Nynäshamn)',
+        country: 'Sweden',
+        title: 'Stockholm (Nynäshamn), Sweden',
+        subtitle: 'Nynäshamn Port',
+        flag: '🇸🇪',
+        type: 'port',
+        hours: '7:00 AM – 4:30 PM',
+        coords: [58.9022, 17.9533],
+        labelDirection: 'left',
+        labelOffset: [-16, 0],
+        transitNote:
+          'Commuter rail (Pendeltåg station beside the harbor) and cruise coaches provide direct service into central Stockholm and Gamla Stan.',
+      },
+      {
+        day: 9,
+        date: 'Jul 19',
+        fullDate: 'Wed, Jul 19, 2028',
+        portName: 'At Sea',
+        country: 'Baltic Sea',
+        title: 'At Sea',
+        subtitle: 'Baltic Sea Southbound Return',
+        flag: '🌊',
+        type: 'sea',
+        hours: 'Baltic Sea Southbound Return',
+        coords: [57.1500, 17.6500],
+        legId: 'leg-8-10',
+        transitNote:
+          'Southbound sea day sailing between Gotland and Öland, through Bornholmsgat, and north through the Øresund back to Copenhagen.',
+      },
+      {
+        day: 10,
+        date: 'Jul 20',
+        fullDate: 'Thu, Jul 20, 2028',
+        portName: 'Copenhagen',
+        country: 'Denmark',
+        title: 'Copenhagen, Denmark (Oceankaj)',
+        subtitle: 'Oceankaj Cruise Terminal · Disembarkation',
+        flag: '🇩🇰',
+        type: 'home-disembark',
+        hours: 'Disembark · Arrives 7:00 AM',
+        coords: [55.7136, 12.6075],
+        transitNote:
+          'Disembark at Oceankaj with direct taxi transfers or shuttle + Metro M2 connections to Copenhagen Airport (CPH).',
+      },
+    ];
+
+    /**
+     * Realistic water-only Baltic shipping lane waypoints.
+     */
+    const SEA_LEGS = [
+      {
+        id: 'leg-1-2',
+        fromDay: 1,
+        toDay: 2,
+        dayBadge: 'Day 1 → Day 2',
+        label: 'Copenhagen → Berlin (Warnemünde)',
+        direction: 'outbound',
+        waypoints: [
+          [55.7136, 12.6075],
+          [55.7150, 12.6600],
+          [55.6600, 12.7100],
+          [55.5700, 12.7150],
+          [55.4900, 12.7000],
+          [55.3200, 12.6900],
+          [55.1000, 12.7200],
+          [54.8500, 12.6500],
+          [54.6000, 12.4500],
+          [54.4500, 12.1500],
+          [54.3000, 12.0600],
+          [54.2100, 12.0850],
+          [54.1782, 12.0898],
+        ],
+      },
+      {
+        id: 'leg-2-4',
+        fromDay: 2,
+        toDay: 4,
+        seaDay: 3,
+        dayBadge: 'Day 3 · At Sea',
+        label: 'Warnemünde → At Sea → Klaipėda',
+        direction: 'outbound',
+        waypoints: [
+          [54.1782, 12.0898],
+          [54.2150, 12.0850],
+          [54.3800, 12.1800],
+          [54.5800, 12.5500],
+          [54.7800, 13.2500],
+          [54.8200, 14.2000],
+          [54.8500, 15.1000],
+          [55.0200, 16.4000],
+          [55.2200, 17.8500],
+          [55.4500, 19.4000],
+          [55.6600, 20.8500],
+          [55.7320, 21.0500],
+          [55.7280, 21.0920],
+          [55.7160, 21.1140],
+          [55.7033, 21.1275],
+        ],
+      },
+      {
+        id: 'leg-4-5',
+        fromDay: 4,
+        toDay: 5,
+        dayBadge: 'Day 4 → Day 5',
+        label: 'Klaipėda → Riga (Irbe Strait)',
+        direction: 'outbound',
+        waypoints: [
+          [55.7033, 21.1275],
+          [55.7160, 21.1140],
+          [55.7280, 21.0920],
+          [55.7350, 21.0300],
+          [56.1000, 20.6500],
+          [56.6500, 20.6000],
+          [57.2500, 20.9500],
+          [57.6200, 21.5500],
+          [57.7500, 21.9500],
+          [57.8200, 22.4000],
+          [57.8000, 22.8500],
+          [57.6200, 23.1200],
+          [57.3500, 23.5800],
+          [57.1200, 23.9500],
+          [57.0620, 24.0220],
+          [57.0250, 24.0550],
+          [56.9850, 24.0850],
+          [56.9562, 24.0947],
+        ],
+      },
+      {
+        id: 'leg-5-6',
+        fromDay: 5,
+        toDay: 6,
+        dayBadge: 'Day 5 → Day 6',
+        label: 'Riga → Tallinn (West of Saaremaa & Hiiumaa)',
+        direction: 'outbound',
+        waypoints: [
+          [56.9562, 24.0947],
+          [56.9850, 24.0850],
+          [57.0250, 24.0550],
+          [57.0620, 24.0220],
+          [57.1500, 23.9200],
+          [57.4200, 23.4800],
+          [57.7200, 22.9500],
+          [57.8350, 22.4500],
+          [57.7700, 21.9000],
+          [57.9500, 21.4500],
+          [58.4000, 21.3500],
+          [58.9500, 21.6000],
+          [59.3500, 22.3500],
+          [59.5800, 23.4500],
+          [59.6500, 24.4800],
+          [59.5900, 24.6600],
+          [59.5100, 24.7200],
+          [59.4680, 24.7580],
+          [59.4508, 24.7695],
+        ],
+      },
+      {
+        id: 'leg-6-7',
+        fromDay: 6,
+        toDay: 7,
+        dayBadge: 'Day 6 → Day 7',
+        label: 'Tallinn → Helsinki (Gulf of Finland)',
+        direction: 'outbound',
+        waypoints: [
+          [59.4508, 24.7695],
+          [59.4680, 24.7580],
+          [59.5100, 24.7200],
+          [59.6200, 24.6800],
+          [59.8200, 24.8000],
+          [60.0300, 24.9000],
+          [60.1100, 24.9180],
+          [60.1552, 24.9212],
+        ],
+      },
+      {
+        id: 'leg-7-8',
+        fromDay: 7,
+        toDay: 8,
+        dayBadge: 'Day 7 → Day 8',
+        label: 'Helsinki → Stockholm (Nynäshamn)',
+        direction: 'outbound',
+        waypoints: [
+          [60.1552, 24.9212],
+          [60.1100, 24.9180],
+          [60.0200, 24.8800],
+          [59.8600, 24.3000],
+          [59.6500, 23.1500],
+          [59.4800, 22.1000],
+          [59.2800, 20.6000],
+          [59.0200, 19.1500],
+          [58.8200, 18.2500],
+          [58.8650, 18.0200],
+          [58.9022, 17.9533],
+        ],
+      },
+      {
+        id: 'leg-8-10',
+        fromDay: 8,
+        toDay: 10,
+        seaDay: 9,
+        dayBadge: 'Day 9 · At Sea',
+        label: 'Nynäshamn → Gotland & Bornholm → Copenhagen',
+        direction: 'return',
+        waypoints: [
+          [58.9022, 17.9533],
+          [58.8650, 18.0200],
+          [58.7800, 18.1200],
+          [58.3000, 17.9500],
+          [57.7500, 17.7500],
+          [57.1500, 17.6500],
+          [56.5500, 17.3500],
+          [55.9500, 16.3000],
+          [55.5500, 15.2500],
+          [55.3400, 14.4800],
+          [55.2200, 13.6500],
+          [55.2500, 12.9500],
+          [55.3400, 12.6600],
+          [55.4900, 12.6900],
+          [55.5700, 12.7150],
+          [55.6600, 12.7100],
+          [55.7150, 12.6600],
+          [55.7136, 12.6075],
+        ],
+      },
+    ];
+
+    /* =========================================================================
+       2. GEOMETRY HELPERS (GREAT-CIRCLE ARC, BEARING & ANIMATION SEGMENTS)
+       ========================================================================= */
+
+    function toRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    function toDeg(rad) {
+      return (rad * 180) / Math.PI;
+    }
+
+    /**
+     * Internal angular weight used strictly for smooth constant-speed ship animation.
+     */
+    function segmentWeight(c1, c2) {
+      const dLat = toRad(c2[0] - c1[0]);
+      const dLon = toRad(c2[1] - c1[1]);
+      const lat1 = toRad(c1[0]);
+      const lat2 = toRad(c2[0]);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const val = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      return Number.isFinite(val) ? val : 0;
+    }
+
+    function computeBearing(c1, c2) {
+      const lat1 = toRad(c1[0]);
+      const lat2 = toRad(c2[0]);
+      const dLon = toRad(c2[1] - c1[1]);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      const brg = (toDeg(Math.atan2(y, x)) + 360) % 360;
+      return Number.isFinite(brg) ? brg : 0;
+    }
+
+    /**
+     * 80-point spherical great-circle interpolation between ORD and CPH.
+     */
+    function computeGreatCircleArc(start, end, steps) {
+      const lat1 = toRad(start[0]);
+      const lon1 = toRad(start[1]);
+      const lat2 = toRad(end[0]);
+      const lon2 = toRad(end[1]);
+
+      const x1 = Math.cos(lat1) * Math.cos(lon1);
+      const y1 = Math.cos(lat1) * Math.sin(lon1);
+      const z1 = Math.sin(lat1);
+
+      const x2 = Math.cos(lat2) * Math.cos(lon2);
+      const y2 = Math.cos(lat2) * Math.sin(lon2);
+      const z2 = Math.sin(lat2);
+
+      const dot = Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2));
+      const omega = Math.acos(dot);
+      const sinOmega = Math.sin(omega);
+
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const f = i / steps;
+        let x, y, z;
+        if (sinOmega < 1e-6) {
+          x = x1 + (x2 - x1) * f;
+          y = y1 + (y2 - y1) * f;
+          z = z1 + (z2 - z1) * f;
+        } else {
+          const a = Math.sin((1 - f) * omega) / sinOmega;
+          const b = Math.sin(f * omega) / sinOmega;
+          x = a * x1 + b * x2;
+          y = a * y1 + b * y2;
+          z = a * z1 + b * z2;
+        }
+        pts.push([toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))), toDeg(Math.atan2(y, x))]);
+      }
+      return pts;
+    }
+
+    const FLIGHT_ARC_POINTS = computeGreatCircleArc(FLIGHT_HUBS.ord.coords, FLIGHT_HUBS.cph.coords, 80);
+
+    // Precompute bounded segments for Voyage Player
+    const ROUTE_SEGMENTS = [];
+    let TOTAL_ROUTE_WEIGHT = 0;
+
+    for (let l = 0; l < SEA_LEGS.length; l++) {
+      const leg = SEA_LEGS[l];
+      for (let i = 0; i < leg.waypoints.length - 1; i++) {
+        const start = leg.waypoints[i];
+        const end = leg.waypoints[i + 1];
+        const w = segmentWeight(start, end);
+        if (w <= 0) continue;
+        const startWeight = TOTAL_ROUTE_WEIGHT;
+        TOTAL_ROUTE_WEIGHT += w;
+        ROUTE_SEGMENTS.push({
+          start: start,
+          end: end,
+          startWeight: startWeight,
+          endWeight: TOTAL_ROUTE_WEIGHT,
+          weight: w,
+          bearing: computeBearing(start, end),
+          dayBadge: leg.dayBadge,
+          label: leg.label,
+          activeDay: leg.seaDay || leg.toDay,
+        });
+      }
+    }
+
+    /* =========================================================================
+       3. APPLICATION STATE & DOM REFERENCES
+       ========================================================================= */
+
+    let map = null;
+    let BASEMAPS = {};
+    let currentBasemapKey = 'hybrid';
+    let labelsVisible = true;
+    let isSidebarOpen = true;
+
+    let routeLayersGroup = null;
+    let flightLayersGroup = null;
+    let flightPolyline = null;
+    let ordMarker = null;
+    let shipMarker = null;
+    let activeHighlightPolyline = null;
+    const legPolylineMap = {};
+    const markersByDay = {};
+
+    // Animation state (zero idle loops)
+    let isPlaying = false;
+    let animFrameId = null;
+    let lastTimestamp = null;
+    let voyageProgress = 0;
+    const SPEED_STEPS = [1, 2, 4];
+    let speedIndex = 0;
+    const BASE_DURATION_MS = 28000;
+    let lastSyncedDay = 1;
+    let toastTimer = null;
+
+    /* =========================================================================
+       4. SIDEBAR RENDERING (INDEPENDENT OF MAP TILES)
+       ========================================================================= */
+
+    function createPlaneSVG(rotatedReturn) {
+      const transform = rotatedReturn ? 'transform: rotate(-90deg);' : '';
+      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="${transform}"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`;
+    }
+
+    function renderSidebar() {
+      const listEl = document.getElementById('itinerary-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      // 1. Outbound Flight Card
+      const outBtn = document.createElement('button');
+      outBtn.id = 'sidebar-flight-outbound';
+      outBtn.className = 'itinerary-card is-flight';
+      outBtn.type = 'button';
+      outBtn.onclick = function () { selectFlight('outbound'); };
+      outBtn.innerHTML = `
+        <div class="day-badge badge-flight">${createPlaneSVG(false)}</div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-title">Outbound Flight</span>
+            <span class="card-date">Jul 10–11</span>
+          </div>
+          <div class="card-sub">Chicago (ORD) → Copenhagen (CPH)</div>
+          <div class="card-sub" style="color:#64748b;font-weight:500;">Transatlantic Flight</div>
+        </div>
+      `;
+      listEl.appendChild(outBtn);
+
+      // 2. 10-Day Cruise Itinerary Cards
+      for (let i = 0; i < ITINERARY.length; i++) {
+        const item = ITINERARY[i];
+        const btn = document.createElement('button');
+        btn.id = 'sidebar-day-' + item.day;
+        btn.className = 'itinerary-card';
+        btn.type = 'button';
+        btn.onclick = (function (dayNum) {
+          return function () { selectItineraryDay(dayNum); };
+        })(item.day);
+
+        let badgeClass = 'badge-port';
+        if (item.type.indexOf('home') === 0) badgeClass = 'badge-home';
+        else if (item.type === 'sea') badgeClass = 'badge-sea';
+
+        btn.innerHTML = `
+          <div class="day-badge ${badgeClass}">
+            <span class="day-badge-lbl">Day</span>
+            <span class="day-badge-num">${item.day}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-title">${item.flag} ${item.title}</span>
+              <span class="card-date">${item.date}</span>
+            </div>
+            <div class="card-sub">${item.hours}</div>
+          </div>
+        `;
+        listEl.appendChild(btn);
+      }
+
+      // 3. Return Flight Card
+      const retBtn = document.createElement('button');
+      retBtn.id = 'sidebar-flight-return';
+      retBtn.className = 'itinerary-card is-flight';
+      retBtn.type = 'button';
+      retBtn.onclick = function () { selectFlight('return'); };
+      retBtn.innerHTML = `
+        <div class="day-badge badge-flight">${createPlaneSVG(true)}</div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-title">Return Flight</span>
+            <span class="card-date">Jul 20</span>
+          </div>
+          <div class="card-sub">Copenhagen (CPH) → Chicago (ORD)</div>
+          <div class="card-sub" style="color:#64748b;font-weight:500;">Transatlantic Flight</div>
+        </div>
+      `;
+      listEl.appendChild(retBtn);
+
+      setActiveSidebarCard('sidebar-day-1', false);
+    }
+
+    function clearSidebarSelection() {
+      const cards = document.querySelectorAll('.itinerary-card');
+      for (let i = 0; i < cards.length; i++) {
+        cards[i].classList.remove('is-active');
+      }
+      const markers = document.querySelectorAll('.port-marker');
+      for (let j = 0; j < markers.length; j++) {
+        markers[j].classList.remove('is-active');
+      }
+    }
+
+    function setActiveSidebarCard(elementId, scrollIntoView) {
+      clearSidebarSelection();
+      const card = document.getElementById(elementId);
+      if (card) {
+        card.classList.add('is-active');
+        if (scrollIntoView && typeof card.scrollIntoView === 'function') {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function toggleSidebar(open) {
+      isSidebarOpen = Boolean(open);
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const openBtn = document.getElementById('open-sidebar-btn');
+
+      if (isSidebarOpen) {
+        if (sidebar) sidebar.classList.remove('is-collapsed');
+        if (openBtn) openBtn.classList.remove('is-visible');
+        document.body.classList.add('sidebar-open');
+        if (backdrop) {
+          if (window.innerWidth < 768) backdrop.classList.add('is-visible');
+          else backdrop.classList.remove('is-visible');
+        }
+      } else {
+        if (sidebar) sidebar.classList.add('is-collapsed');
+        if (openBtn) openBtn.classList.add('is-visible');
+        document.body.classList.remove('sidebar-open');
+        if (backdrop) backdrop.classList.remove('is-visible');
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('map-toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('is-visible');
+      }, 3200);
+    }
+
+    /* =========================================================================
+       5. MAP INITIALIZATION, BASEMAPS, ROUTES & MARKERS
+       ========================================================================= */
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        showToast('Map library failed to load. Please check your internet connection.');
+        return;
+      }
+
+      const hybridImagery = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics',
+          maxZoom: 18,
+        }
+      );
+
+      const hybridBoundaries = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Labels &copy; Esri',
+          maxZoom: 18,
+          opacity: 0.9,
+        }
+      );
+
+      const satelliteOnly = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics',
+          maxZoom: 18,
+        }
+      );
+
+      const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      });
+
+      BASEMAPS = {
+        hybrid: L.layerGroup([hybridImagery, hybridBoundaries]),
+        satellite: satelliteOnly,
+        osm: osmLayer,
+      };
+
+      map = L.map('map', {
+        center: [57.25, 18.2],
+        zoom: 6,
+        zoomControl: false,
+        minZoom: 2,
+        maxZoom: 18,
+        worldCopyJump: true,
+      });
+
+      BASEMAPS.hybrid.addTo(map);
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+      routeLayersGroup = L.featureGroup().addTo(map);
+      flightLayersGroup = L.featureGroup().addTo(map);
+
+      renderFlightLayer();
+      renderSeaLanes();
+      renderPortMarkers();
+      createAnimatedShipMarker();
+
+      resetBalticView();
+      updateShipAtProgress(0, false);
+    }
+
+    function setBasemap(key) {
+      if (!map || !BASEMAPS[key] || key === currentBasemapKey) return;
+      map.removeLayer(BASEMAPS[currentBasemapKey]);
+      BASEMAPS[key].addTo(map);
+      currentBasemapKey = key;
+
+      const mapEl = document.getElementById('map');
+      if (mapEl) {
+        if (key === 'hybrid' || key === 'satellite') {
+          mapEl.classList.add('map-theme-dark');
+        } else {
+          mapEl.classList.remove('map-theme-dark');
+        }
+      }
+
+      const btns = document.querySelectorAll('.basemap-btn');
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('is-active');
+      }
+      const activeBtn = document.getElementById('basemap-' + key);
+      if (activeBtn) activeBtn.classList.add('is-active');
+    }
+
+    function togglePortLabels() {
+      labelsVisible = !labelsVisible;
+      const mapEl = document.getElementById('map');
+      const btn = document.getElementById('labels-toggle-btn');
+
+      if (labelsVisible) {
+        if (mapEl) mapEl.classList.remove('labels-hidden');
+        if (btn) {
+          btn.classList.add('is-on');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+      } else {
+        if (mapEl) mapEl.classList.add('labels-hidden');
+        if (btn) {
+          btn.classList.remove('is-on');
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      }
+    }
+
+    function renderFlightLayer() {
+      // Dark casing for satellite legibility
+      L.polyline(FLIGHT_ARC_POINTS, {
+        color: '#0f172a',
+        weight: 5.5,
+        opacity: 0.65,
+        lineCap: 'round',
+        interactive: false,
+      }).addTo(flightLayersGroup);
+
+      // Dashed magenta great-circle arc
+      flightPolyline = L.polyline(FLIGHT_ARC_POINTS, {
+        color: '#e879f9',
+        weight: 3,
+        opacity: 0.96,
+        dashArray: '7, 7',
+        lineCap: 'round',
+      }).addTo(flightLayersGroup);
+
+      flightPolyline.bindTooltip(
+        '<strong>✈️ Transatlantic Flight (ORD ↔ CPH)</strong>',
+        { sticky: true, direction: 'top', opacity: 0.96 }
+      );
+
+      // Plane midpoint indicator
+      const midIdx = Math.floor(FLIGHT_ARC_POINTS.length / 2);
+      const midPt = FLIGHT_ARC_POINTS[midIdx];
+      const nextPt = FLIGHT_ARC_POINTS[midIdx + 1] || midPt;
+      const brg = computeBearing(midPt, nextPt);
+
+      const midPlaneIcon = L.divIcon({
+        className: 'port-marker-wrap',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        html: `<svg width="22" height="22" viewBox="0 0 24 24" style="transform:rotate(${brg.toFixed(1)}deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8));"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#e879f9" stroke="#0f172a" stroke-width="1.2"/></svg>`,
+      });
+      L.marker(midPt, { icon: midPlaneIcon, interactive: false, zIndexOffset: 240 }).addTo(flightLayersGroup);
+
+      // Chicago O'Hare (ORD) marker with plane icon & permanent top label
+      const ordIcon = L.divIcon({
+        className: 'port-marker-wrap',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -18],
+        html: `<div id="marker-flight-ord" class="port-marker port-marker-airport" title="Chicago O'Hare (ORD)">${createPlaneSVG(false)}</div>`,
+      });
+
+      ordMarker = L.marker(FLIGHT_HUBS.ord.coords, {
+        icon: ordIcon,
+        zIndexOffset: 420,
+      }).addTo(flightLayersGroup);
+
+      ordMarker.bindTooltip(
+        `<span class="port-label-name">${FLIGHT_HUBS.ord.name}</span><span class="port-label-country">${FLIGHT_HUBS.ord.country}</span>`,
+        {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -18],
+          className: 'port-label-tooltip port-label-airport',
+          opacity: 1,
+        }
+      );
+
+      ordMarker.bindPopup(
+        `
+        <div>
+          <div class="popup-header popup-header-flight">
+            <div class="popup-eyebrow">Transatlantic Flight Hub</div>
+            <div class="popup-title">✈️ Chicago (ORD)</div>
+            <div class="popup-sub">${FLIGHT_HUBS.ord.title}</div>
+          </div>
+          <div class="popup-body">
+            <div class="popup-schedule-box">
+              <div class="popup-box-lbl">Outbound · Jul 10–11</div>
+              <div class="popup-box-val">Chicago (ORD) → Copenhagen (CPH)</div>
+            </div>
+            <div class="popup-schedule-box" style="margin-bottom:0;">
+              <div class="popup-box-lbl">Return · Jul 20</div>
+              <div class="popup-box-val">Copenhagen (CPH) → Chicago (ORD)</div>
+            </div>
+          </div>
+        </div>
+        `,
+        { maxWidth: 290, autoPanPadding: [40, 60] }
+      );
+    }
+
+    function renderSeaLanes() {
+      for (let i = 0; i < SEA_LEGS.length; i++) {
+        const leg = SEA_LEGS[i];
+        const isReturn = leg.direction === 'return';
+
+        // Dark outer casing for crisp contrast on satellite imagery
+        L.polyline(leg.waypoints, {
+          color: '#0f172a',
+          weight: 6,
+          opacity: 0.65,
+          lineCap: 'round',
+          lineJoin: 'round',
+          interactive: false,
+        }).addTo(routeLayersGroup);
+
+        // Main sea-lane stroke
+        const poly = L.polyline(leg.waypoints, {
+          color: isReturn ? '#f59e0b' : '#38bdf8',
+          weight: 3.5,
+          opacity: 0.96,
+          dashArray: isReturn ? '8, 8' : null,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(routeLayersGroup);
+
+        poly.bindTooltip(`<strong>${leg.label}</strong>`, {
+          sticky: true,
+          direction: 'top',
+          opacity: 0.96,
+        });
+
+        legPolylineMap[leg.id] = poly;
+      }
+    }
+
+    function buildPopupHTML(item) {
+      const isHome = item.type.indexOf('home') === 0;
+      const isSea = item.type === 'sea';
+      const headerCls = isHome ? 'popup-header-home' : isSea ? 'popup-header-sea' : 'popup-header-port';
+      const eyebrow = isHome ? 'Days 1 & 10 · Home Port' : 'Day ' + item.day + ' · ' + item.date;
+      const scheduleText = isHome
+        ? 'Jul 11 Departs 5:00 PM · Jul 20 Arrives 7:00 AM'
+        : item.hours;
+
+      return `
+        <div>
+          <div class="popup-header ${headerCls}">
+            <div class="popup-eyebrow">${eyebrow}</div>
+            <div class="popup-title">${item.flag} ${item.title}</div>
+            <div class="popup-sub">${item.subtitle}</div>
+          </div>
+          <div class="popup-body">
+            <div class="popup-schedule-box">
+              <div class="popup-box-lbl">Port Schedule</div>
+              <div class="popup-box-val">${scheduleText}</div>
+            </div>
+            <div class="popup-box-lbl" style="margin-bottom:4px;">${isSea ? 'Route Note' : 'Port-to-City Transit'}</div>
+            <div>${item.transitNote}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPortMarkers() {
+      for (let i = 0; i < ITINERARY.length; i++) {
+        const item = ITINERARY[i];
+
+        if (item.day === 10) {
+          markersByDay[10] = markersByDay[1];
+          continue;
+        }
+
+        let icon;
+        if (item.type === 'home-embark') {
+          icon = L.divIcon({
+            className: 'port-marker-wrap',
+            iconSize: [36, 36],
+            iconAnchor: [18, 18],
+            popupAnchor: [0, -18],
+            html: '<div id="marker-day-1" class="port-marker port-marker-home" title="Copenhagen (Days 1 & 10)">1/10</div>',
+          });
+        } else if (item.type === 'sea') {
+          icon = L.divIcon({
+            className: '',
+            iconSize: [86, 24],
+            iconAnchor: [43, 12],
+            popupAnchor: [0, -12],
+            html: `<div id="marker-day-${item.day}" class="sea-day-pill"><span>🌊</span><span>Day ${item.day}</span></div>`,
+          });
+        } else {
+          icon = L.divIcon({
+            className: 'port-marker-wrap',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+            popupAnchor: [0, -16],
+            html: `<div id="marker-day-${item.day}" class="port-marker port-marker-call" title="Day ${item.day}: ${item.portName}">${item.day}</div>`,
+          });
+        }
+
+        const marker = L.marker(item.coords, {
+          icon: icon,
+          zIndexOffset: item.type === 'home-embark' ? 400 : item.type === 'sea' ? 160 : 300,
+        }).addTo(routeLayersGroup);
+
+        if (item.type !== 'sea') {
+          const isHome = item.type === 'home-embark';
+          marker.bindTooltip(
+            `<span class="port-label-name">${item.portName}</span><span class="port-label-country">${item.country}</span>`,
+            {
+              permanent: true,
+              direction: item.labelDirection || 'right',
+              offset: item.labelOffset || [14, 0],
+              className: isHome ? 'port-label-tooltip port-label-home' : 'port-label-tooltip',
+              opacity: 1,
+            }
+          );
+        }
+
+        marker.bindPopup(buildPopupHTML(item), { maxWidth: 290, autoPanPadding: [40, 60] });
+        marker.on('click', (function (dayNum) {
+          return function () {
+            setActiveSidebarCard('sidebar-day-' + dayNum, true);
+            const mk = document.getElementById('marker-day-' + (dayNum === 10 ? 1 : dayNum));
+            if (mk) mk.classList.add('is-active');
+          };
+        })(item.day));
+
+        markersByDay[item.day] = marker;
+      }
+    }
+
+    function clearLegHighlight() {
+      if (activeHighlightPolyline && map) {
+        map.removeLayer(activeHighlightPolyline);
+        activeHighlightPolyline = null;
+      }
+    }
+
+    function highlightSeaLeg(legId) {
+      clearLegHighlight();
+      if (!map) return;
+      for (let i = 0; i < SEA_LEGS.length; i++) {
+        if (SEA_LEGS[i].id === legId) {
+          const leg = SEA_LEGS[i];
+          activeHighlightPolyline = L.polyline(leg.waypoints, {
+            color: leg.direction === 'return' ? '#f59e0b' : '#38bdf8',
+            weight: 6.5,
+            opacity: 0.72,
+            lineCap: 'round',
+            interactive: false,
+          }).addTo(map);
+          break;
+        }
+      }
+    }
+
+    /* =========================================================================
+       6. NAVIGATION: SELECT DAY, SELECT FLIGHT, BALTIC VIEW & FULL TRIP VIEW
+       ========================================================================= */
+
+    function getLeftPadding() {
+      return isSidebarOpen && window.innerWidth >= 768 ? 345 : 48;
+    }
+
+    function selectItineraryDay(day) {
+      const item = ITINERARY.find(function (d) { return d.day === day; });
+      if (!item || !map) return;
+
+      setActiveSidebarCard('sidebar-day-' + day, false);
+      const mkEl = document.getElementById('marker-day-' + (day === 10 ? 1 : day));
+      if (mkEl) mkEl.classList.add('is-active');
+
+      if (item.type === 'sea' && item.legId && legPolylineMap[item.legId]) {
+        highlightSeaLeg(item.legId);
+        map.fitBounds(legPolylineMap[item.legId].getBounds(), {
+          paddingTopLeft: [getLeftPadding(), 60],
+          paddingBottomRight: [60, 125],
+          maxZoom: 7,
+        });
+        if (markersByDay[day]) markersByDay[day].openPopup();
+      } else {
+        clearLegHighlight();
+        map.flyTo(item.coords, 8, { duration: 0.85 });
+        if (markersByDay[day]) markersByDay[day].openPopup();
+      }
+
+      if (window.innerWidth < 768) {
+        toggleSidebar(false);
+      }
+    }
+
+    function selectFlight(direction) {
+      if (!map) return;
+      clearLegHighlight();
+      setActiveSidebarCard('sidebar-flight-' + direction, false);
+
+      const ordEl = document.getElementById('marker-flight-ord');
+      if (ordEl) ordEl.classList.add('is-active');
+
+      if (flightPolyline) {
+        map.fitBounds(flightPolyline.getBounds(), {
+          paddingTopLeft: [getLeftPadding(), 70],
+          paddingBottomRight: [70, 130],
+        });
+      }
+      if (ordMarker) ordMarker.openPopup();
+
+      if (window.innerWidth < 768) {
+        toggleSidebar(false);
+      }
+    }
+
+    function resetBalticView() {
+      if (!map || !routeLayersGroup) return;
+      clearLegHighlight();
+      map.closePopup();
+      map.fitBounds(routeLayersGroup.getBounds(), {
+        paddingTopLeft: [getLeftPadding(), 55],
+        paddingBottomRight: [75, 130],
+      });
+    }
+
+    function resetFullTripView() {
+      if (!map || !routeLayersGroup || !flightLayersGroup) return;
+      clearLegHighlight();
+      map.closePopup();
+      const combined = routeLayersGroup.getBounds().extend(flightLayersGroup.getBounds());
+      map.fitBounds(combined, {
+        paddingTopLeft: [getLeftPadding(), 65],
+        paddingBottomRight: [75, 130],
+      });
+    }
+
+    /* =========================================================================
+       7. VOYAGE ANIMATION PLAYER (NO IDLE REQUESTANIMATIONFRAME)
+       ========================================================================= */
+
+    function createAnimatedShipMarker() {
+      const shipIcon = L.divIcon({
+        className: 'ship-marker-container',
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        html: `
+          <div id="ship-rotator" class="ship-icon-rotator" style="transform: rotate(180deg);">
+            <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+              <path d="M18 3 C22 9, 25 16, 24 27 L18 32 L12 27 C11 16, 14 9, 18 3 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M18 8 C20.2 12, 21.5 17, 21 24 L18 26.5 L15 24 C14.5 17, 15.8 12, 18 8 Z" fill="#38bdf8"/>
+              <circle cx="18" cy="17" r="2.2" fill="#f59e0b"/>
+            </svg>
+          </div>
+        `,
+      });
+
+      shipMarker = L.marker(ITINERARY[0].coords, {
+        icon: shipIcon,
+        zIndexOffset: 650,
+        interactive: false,
+      }).addTo(map);
+    }
+
+    function updateShipAtProgress(progress, syncSidebar) {
+      const clamped = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+      voyageProgress = clamped;
+
+      const slider = document.getElementById('voyage-slider');
+      const fill = document.getElementById('progress-fill');
+      if (slider) slider.value = Math.round(clamped * 1000);
+      if (fill) fill.style.width = (clamped * 100).toFixed(2) + '%';
+
+      if (ROUTE_SEGMENTS.length === 0 || TOTAL_ROUTE_WEIGHT <= 0) return;
+
+      const targetW = clamped * TOTAL_ROUTE_WEIGHT;
+      let seg = ROUTE_SEGMENTS[ROUTE_SEGMENTS.length - 1];
+      for (let i = 0; i < ROUTE_SEGMENTS.length; i++) {
+        if (targetW <= ROUTE_SEGMENTS[i].endWeight) {
+          seg = ROUTE_SEGMENTS[i];
+          break;
+        }
+      }
+
+      const t = seg.weight > 0 ? Math.min(1, Math.max(0, (targetW - seg.startWeight) / seg.weight)) : 0;
+      const lat = seg.start[0] + (seg.end[0] - seg.start[0]) * t;
+      const lng = seg.start[1] + (seg.end[1] - seg.start[1]) * t;
+
+      if (shipMarker && Number.isFinite(lat) && Number.isFinite(lng)) {
+        shipMarker.setLatLng([lat, lng]);
+      }
+
+      const rotator = document.getElementById('ship-rotator');
+      if (rotator) {
+        rotator.style.transform = 'rotate(' + seg.bearing.toFixed(1) + 'deg)';
+      }
+
+      const dayEl = document.getElementById('voyage-status-day');
+      const legEl = document.getElementById('voyage-status-leg');
+      let currentDayNum = seg.activeDay;
+
+      if (clamped <= 0.001) {
+        currentDayNum = 1;
+        if (dayEl) dayEl.textContent = 'Day 1 · Ready to Embark';
+        if (legEl) legEl.textContent = 'Copenhagen, Denmark (Oceankaj)';
+      } else if (clamped >= 0.999) {
+        currentDayNum = 10;
+        if (dayEl) dayEl.textContent = 'Day 10 · Voyage Complete';
+        if (legEl) legEl.textContent = 'Copenhagen, Denmark (Arrives 7:00 AM)';
+      } else {
+        if (dayEl) dayEl.textContent = seg.dayBadge;
+        if (legEl) legEl.textContent = seg.label;
+      }
+
+      if (syncSidebar && currentDayNum !== lastSyncedDay) {
+        lastSyncedDay = currentDayNum;
+        setActiveSidebarCard('sidebar-day-' + currentDayNum, true);
+      }
+    }
+
+    function updatePlayButtonUI() {
+      const playIcon = document.getElementById('play-icon');
+      const pauseIcon = document.getElementById('pause-icon');
+      const label = document.getElementById('play-btn-label');
+
+      if (isPlaying) {
+        if (playIcon) playIcon.style.display = 'none';
+        if (pauseIcon) pauseIcon.style.display = 'block';
+        if (label) label.textContent = 'Pause';
+      } else {
+        if (playIcon) playIcon.style.display = 'block';
+        if (pauseIcon) pauseIcon.style.display = 'none';
+        if (label) label.textContent = voyageProgress >= 0.999 ? 'Replay' : 'Play Voyage';
+      }
+    }
+
+    function stopVoyageLoop() {
+      isPlaying = false;
+      if (animFrameId !== null) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      lastTimestamp = null;
+      updatePlayButtonUI();
+    }
+
+    function stepVoyage(timestamp) {
+      if (!isPlaying) return;
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+
+      const deltaMs = Math.min(100, Math.max(0, timestamp - lastTimestamp));
+      lastTimestamp = timestamp;
+
+      const speed = SPEED_STEPS[speedIndex];
+      const nextProgress = voyageProgress + (deltaMs * speed) / BASE_DURATION_MS;
+
+      if (nextProgress >= 1) {
+        updateShipAtProgress(1, true);
+        stopVoyageLoop();
+        return;
+      }
+
+      updateShipAtProgress(nextProgress, true);
+      animFrameId = requestAnimationFrame(stepVoyage);
+    }
+
+    function toggleVoyageAnimation() {
+      if (isPlaying) {
+        stopVoyageLoop();
+      } else {
+        if (voyageProgress >= 0.999) voyageProgress = 0;
+        isPlaying = true;
+        lastTimestamp = null;
+        updatePlayButtonUI();
+        animFrameId = requestAnimationFrame(stepVoyage);
+      }
+    }
+
+    function resetVoyageAnimation() {
+      stopVoyageLoop();
+      lastSyncedDay = 1;
+      updateShipAtProgress(0, false);
+      setActiveSidebarCard('sidebar-day-1', true);
+    }
+
+    function cycleAnimationSpeed() {
+      speedIndex = (speedIndex + 1) % SPEED_STEPS.length;
+      const btn = document.getElementById('speed-btn');
+      if (btn) btn.textContent = SPEED_STEPS[speedIndex] + 'x';
+    }
+
+    function onSliderScrub(rawValue) {
+      updateShipAtProgress(Number(rawValue) / 1000, true);
+    }
+
+    /* =========================================================================
+       8. KML EXPORT (PORTS, BALTIC SEA LANES & ORD <-> CPH FLIGHT PATH)
+       ========================================================================= */
+
+    function escapeXML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function exportToKML() {
+      try {
+        const ordLat = FLIGHT_HUBS.ord.coords[0];
+        const ordLng = FLIGHT_HUBS.ord.coords[1];
+
+        const ordPlacemark = `
+      <Placemark>
+        <name>${escapeXML(FLIGHT_HUBS.ord.name + ', ' + FLIGHT_HUBS.ord.country)}</name>
+        <description>${escapeXML(FLIGHT_HUBS.ord.title + '\nOutbound Jul 10–11: ORD → CPH\nReturn Jul 20: CPH → ORD')}</description>
+        <styleUrl>#airportStyle</styleUrl>
+        <Point><coordinates>${ordLng.toFixed(5)},${ordLat.toFixed(5)},0</coordinates></Point>
+      </Placemark>`;
+
+        const flightCoords = FLIGHT_ARC_POINTS.map(function (p) {
+          return p[1].toFixed(5) + ',' + p[0].toFixed(5) + ',0';
+        }).join(' ');
+
+        const flightPlacemark = `
+      <Placemark>
+        <name>Transatlantic Flight (ORD ↔ CPH)</name>
+        <description>Great-circle flight path between Chicago (ORD) and Copenhagen (CPH).</description>
+        <styleUrl>#flightStyle</styleUrl>
+        <LineString><tessellate>1</tessellate><coordinates>${flightCoords}</coordinates></LineString>
+      </Placemark>`;
+
+        const portPlacemarks = ITINERARY.filter(function (item) {
+          return item.type !== 'sea' && item.day !== 10;
+        })
+          .map(function (item) {
+            const isHome = item.type === 'home-embark';
+            const styleUrl = isHome ? '#homePortStyle' : '#portCallStyle';
+            const header = isHome
+              ? 'Days 1 & 10 · Jul 11 Departs 5:00 PM · Jul 20 Arrives 7:00 AM'
+              : 'Day ' + item.day + ' (' + item.fullDate + ') · ' + item.hours;
+            const desc = header + '\n' + item.subtitle + '\n\n' + item.transitNote;
+            return `
+      <Placemark>
+        <name>${escapeXML(item.portName + ', ' + item.country)}</name>
+        <description>${escapeXML(desc)}</description>
+        <styleUrl>${styleUrl}</styleUrl>
+        <Point><coordinates>${item.coords[1].toFixed(5)},${item.coords[0].toFixed(5)},0</coordinates></Point>
+      </Placemark>`;
+          })
+          .join('');
+
+        const routePlacemarks = SEA_LEGS.map(function (leg) {
+          const styleUrl = leg.direction === 'return' ? '#returnRouteStyle' : '#outboundRouteStyle';
+          const coords = leg.waypoints
+            .map(function (p) { return p[1].toFixed(5) + ',' + p[0].toFixed(5) + ',0'; })
+            .join(' ');
+          return `
+      <Placemark>
+        <name>${escapeXML(leg.label)}</name>
+        <description>${leg.direction === 'return' ? 'Return' : 'Outbound'} Baltic sea lane.</description>
+        <styleUrl>${styleUrl}</styleUrl>
+        <LineString><tessellate>1</tessellate><coordinates>${coords}</coordinates></LineString>
+      </Placemark>`;
+        }).join('');
+
+        const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Norwegian Jewel — 9-Day Baltic Round-Trip &amp; ORD Flights (July 11–20, 2028)</name>
+    <description>Round-Trip Copenhagen Baltic cruise with transatlantic flights from Chicago (ORD).</description>
+    <Style id="airportStyle"><IconStyle><scale>1.2</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/airports.png</href></Icon></IconStyle></Style>
+    <Style id="flightStyle"><LineStyle><color>fff979e8</color><width>3</width></LineStyle></Style>
+    <Style id="homePortStyle"><IconStyle><scale>1.2</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/ylw-stars.png</href></Icon></IconStyle></Style>
+    <Style id="portCallStyle"><IconStyle><scale>1.05</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/blu-circle.png</href></Icon></IconStyle></Style>
+    <Style id="outboundRouteStyle"><LineStyle><color>fff8bd38</color><width>3.5</width></LineStyle></Style>
+    <Style id="returnRouteStyle"><LineStyle><color>ff0b9ef5</color><width>3.5</width></LineStyle></Style>
+    <Folder><name>Transatlantic Flights (ORD ↔ CPH)</name>${ordPlacemark}${flightPlacemark}</Folder>
+    <Folder><name>Ports of Call</name>${portPlacemarks}</Folder>
+    <Folder><name>Baltic Sea Lanes</name>${routePlacemarks}</Folder>
+  </Document>
+</kml>`;
+
+        const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Norwegian_Jewel_Baltic_Cruise_2028.kml';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Exported Norwegian_Jewel_Baltic_Cruise_2028.kml');
+      } catch (err) {
+        showToast('Unable to export KML in this browser.');
+      }
+    }
+
+    /* =========================================================================
+       9. BOOTSTRAP ON DOMCONTENTLOADED
+       ========================================================================= */
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // Always render sidebar itinerary immediately, independent of map loading
+      renderSidebar();
+      toggleSidebar(window.innerWidth >= 768);
+
+      // Initialize Leaflet map and layers
+      initMap();
+    });
+
+    window.addEventListener('resize', function () {
+      if (map) map.invalidateSize();
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (backdrop) {
+        if (isSidebarOpen && window.innerWidth < 768) backdrop.classList.add('is-visible');
+        else backdrop.classList.remove('is-visible');
+      }
+    });
+  </script>
+</body>
+</html>
